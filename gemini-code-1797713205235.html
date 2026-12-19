@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen, Restock & Grocery Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      padding: 6px;
+      color: #2f2f2f;
+    }
+    .hub {
+      background: #ffffff;
+      border: 1px solid #e6e6e3;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #efefef;
+      gap: 10px;
+    }
+    .hub-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-sub {
+      font-size: 12.5px;
+      color: #8a8a85;
+    }
+
+    /* 3-Column Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e6e6e3;
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-height: 185px;
+    }
+    .card.grocery {
+      border-color: #a9cdf2;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-justin {
+      background: #dcebff;
+      color: #1d4f91;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-vy {
+      background: #fde2f0;
+      color: #9e1f63;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: #8c8c8c;
+    }
+
+    /* Add bars */
+    .add-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .add-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border: 1px solid #e2e2df;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .add-input:focus { border-color: #9ec5ef; }
+    .add-btn {
+      padding: 0 11px;
+      border: none;
+      border-radius: 7px;
+      background: #e9eef5;
+      color: #1f2937;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: #dce5f0; }
+    .card.grocery .add-btn {
+      background: #b8d6f2;
+      color: #111827;
+    }
+    .card.grocery .add-btn:hover { background: #a4c9ec; }
+
+    /* Checklists */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .item-left input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #4da3ff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .item-text.done {
+      text-decoration: line-through;
+      color: #9c9c97;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #c2c2bd;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 3px;
+      opacity: 0;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .item:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: #e05252; }
+
+    /* Weekly Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+    }
+    .day {
+      font-weight: 600;
+      color: #8a8a85;
+      min-width: 30px;
+    }
+    .meal-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: #2f2f2f;
+      padding: 2px 4px;
+      margin-left: -4px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .meal-input:hover { background: #f7f7f5; }
+    .meal-input:focus {
+      border-color: #d3d3d0;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <div class="hub-header">
+      <div class="hub-title">🍽️ Kitchen, Restock &amp; Grocery Hub</div>
+      <div class="hub-sub">Restock: Justin • Groceries &amp; Cooking: Vy</div>
+    </div>
+
+    <div class="grid">
+      <!-- 1. Home Restock -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📦 Home Restock</div>
+          <div class="pill-justin">Justin</div>
+        </div>
+        <form class="add-bar" id="restockForm">
+          <input
+            type="text"
+            id="restockInput"
+            class="add-input"
+            placeholder="Add restock item..."
+            autocomplete="off"
+          />
+          <button type="submit" class="add-btn">+</button>
+        </form>
+        <div class="list" id="restockList"></div>
+      </div>
+
+      <!-- 2. Weekly Menu -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🍳 Weekly Menu</div>
+          <div class="pill-vy">Vy</div>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+
+      <!-- 3. Quick-Add Grocery -->
+      <div class="card grocery">
+        <div class="card-header">
+          <div class="card-title">🛒 Quick-Add Grocery</div>
+          <div class="hint">Press Enter</div>
+        </div>
+        <form class="add-bar" id="groceryForm">
+          <input
+            type="text"
+            id="groceryInput"
+            class="add-input"
+            placeholder="e.g., Cereal..."
+            autocomplete="off"
+          />
+          <button type="submit" class="add-btn">+</button>
+        </form>
+        <div class="list" id="groceryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RESTOCK_KEY = "home_os_restock_v1";
+    const MENU_KEY = "home_os_weekly_menu_v1";
+    const GROCERY_KEY = "home_os_grocery_v1";
+
+    const defaultRestock = [
+      { id: "r1", text: "Paper towels (Costco)", done: false },
+      { id: "r2", text: "Dog food auto-ship", done: false },
+      { id: "r3", text: "Dishwasher pods", done: false },
+      { id: "r4", text: "Tall trash bags", done: false }
+    ];
+
+    const defaultMenu = [
+      { day: "Sun", meal: "Leftovers" },
+      { day: "Mon", meal: "Salmon Bowl" },
+      { day: "Tue", meal: "Turkey Tacos" },
+      { day: "Wed", meal: "Pho Night" },
+      { day: "Thu", meal: "Chicken Pan" },
+      { day: "Fri", meal: "Date Night" },
+      { day: "Sat", meal: "Pasta Night" }
+    ];
+
+    const defaultGroceries = [
+      { id: "g1", text: "Cereal (Justin)", done: false },
+      { id: "g2", text: "Almond milk", done: false },
+      { id: "g3", text: "Bananas", done: false },
+      { id: "g4", text: "Salmon fillets", done: false }
+    ];
+
+    let restock = JSON.parse(localStorage.getItem(RESTOCK_KEY)) || defaultRestock;
+    let menu = JSON.parse(localStorage.getItem(MENU_KEY)) || defaultMenu;
+    let groceries = JSON.parse(localStorage.getItem(GROCERY_KEY)) || defaultGroceries;
+
+    function renderChecklist(containerId, items, storageKey) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <label class="item-left">
+            <input type="checkbox" ${item.done ? "checked" : ""} />
+            <span class="item-text ${item.done ? "done" : ""}">${item.text}</span>
+          </label>
+          <button class="del-btn" title="Remove">×</button>
+        `;
+        row.querySelector("input").addEventListener("change", () => {
+          items[idx].done = !items[idx].done;
+          localStorage.setItem(storageKey, JSON.stringify(items));
+          renderChecklist(containerId, items, storageKey);
+        });
+        row.querySelector(".del-btn").addEventListener("click", () => {
+          items.splice(idx, 1);
+          localStorage.setItem(storageKey, JSON.stringify(items));
+          renderChecklist(containerId, items, storageKey);
+        });
+        container.appendChild(row);
+      });
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+      menu.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "menu-row";
+        row.innerHTML = `
+          <span class="day">${item.day}:</span>
+          <input class="meal-input" type="text" value="${item.meal.replace(/"/g, "&quot;")}" />
+        `;
+        const input = row.querySelector("input");
+        input.addEventListener("change", () => {
+          menu[idx].meal = input.value.trim();
+          localStorage.setItem(MENU_KEY, JSON.stringify(menu));
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") input.blur();
+        });
+        grid.appendChild(row);
+      });
+    }
+
+    // Restock add handler
+    document.getElementById("restockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("restockInput");
+      const text = input.value.trim();
+      if (!text) return;
+      restock.unshift({ id: "r-" + Date.now(), text, done: false });
+      localStorage.setItem(RESTOCK_KEY, JSON.stringify(restock));
+      input.value = "";
+      renderChecklist("restockList", restock, RESTOCK_KEY);
+    });
+
+    // Grocery add handler
+    document.getElementById("groceryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("groceryInput");
+      const text = input.value.trim();
+      if (!text) return;
+      groceries.unshift({ id: "g-" + Date.now(), text, done: false });
+      localStorage.setItem(GROCERY_KEY, JSON.stringify(groceries));
+      input.value = "";
+      renderChecklist("groceryList", groceries, GROCERY_KEY);
+    });
+
+    renderChecklist("restockList", restock, RESTOCK_KEY);
+    renderMenu();
+    renderChecklist("groceryList", groceries, GROCERY_KEY);
+  </script>
+</body>
+</html>
